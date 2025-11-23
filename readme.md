@@ -53,6 +53,7 @@
    ```env
    POSTGRES_PASSWORD=123456
    JWT_SECRET=segredo
+   RABBITMQ_PASSWORD=123456
    ```
 
 5. Instalar as dependências:

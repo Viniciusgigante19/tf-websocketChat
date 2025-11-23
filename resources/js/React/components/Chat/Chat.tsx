@@ -16,10 +16,34 @@ export default function Chat() {
     const [joined, setJoined] = useState(false);
     const [input, setInput] = useState("");
     const [messages, setMessages] = useState<ChatMessage[]>([]);
+    const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
     const addMessage = (msg: Omit<ChatMessage, "id">) => {
         setMessages((prev) => [...prev, { id: Date.now(), ...msg }]);
     };
+
+    // Função para enviar reações rápidas
+    const sendReaction = (reaction: "approved" | "rejected") => {
+        if (!joined || !sendMessage) return;
+
+        const text = reaction === "approved" ? "✅" : "❌";
+
+        sendMessage(
+            JSON.stringify({
+                type: "message",
+                name,
+                text,
+            }),
+        );
+    };
+
+    // Função para adicionar emoji ao input
+    const addEmojiToInput = (emoji: string) => {
+        setInput((prev) => prev + emoji);
+    };
+
+    // Lista de emojis adicionais
+    const emojiList = ["😀","😂","😍","😎","👍","👎","🎉","💔"];
 
     useEffect(() => {
         if (!lastMessage) return;
@@ -43,6 +67,16 @@ export default function Chat() {
                     self: data.name === name,
                     from: data.name,
                     type: "message",
+                });
+                return;
+            }
+
+            if (data.type === "reaction") {
+                addMessage({
+                    text: data.reaction === "approved" ? "✅ Aprovado" : "❌ Reprovado",
+                    self: data.name === name,
+                    from: data.name,
+                    type: "reaction",
                 });
                 return;
             }
@@ -76,7 +110,7 @@ export default function Chat() {
             JSON.stringify({
                 type: "join",
                 name: trimmed,
-            }),
+            })
         );
     };
 
@@ -90,7 +124,7 @@ export default function Chat() {
                 type: "message",
                 name,
                 text,
-            }),
+            })
         );
 
         setInput("");
@@ -126,6 +160,27 @@ export default function Chat() {
                     </form>
                 ) : (
                     <>
+                        <div className="mb-2 d-flex gap-1">
+                            <button type="button" className="btn btn-sm btn-success" onClick={() => sendReaction("approved")}>✅</button>
+                            <button type="button" className="btn btn-sm btn-danger" onClick={() => sendReaction("rejected")}>❌</button>
+                            <button type="button" className="btn btn-sm btn-light" onClick={() => setShowEmojiPicker(!showEmojiPicker)}>😃</button>
+                        </div>
+
+                        {showEmojiPicker && (
+                            <div className="mb-2 d-flex flex-wrap gap-1 border p-2 rounded">
+                                {emojiList.map((e) => (
+                                    <button
+                                        key={e}
+                                        type="button"
+                                        className="btn btn-sm btn-light"
+                                        onClick={() => addEmojiToInput(e)}
+                                    >
+                                        {e}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+
                         <div
                             className="mb-3 border rounded p-2"
                             style={{ maxHeight: 320, overflowY: "auto" }}
@@ -149,17 +204,21 @@ export default function Chat() {
                                             "px-3 py-2 rounded-3 " +
                                             (m.type === "system"
                                                 ? "bg-light text-muted"
-                                                : m.self
-                                                    ? "bg-primary text-white"
-                                                    : "bg-white border")
+                                                : m.type === "reaction"
+                                                    ? "bg-warning text-dark"
+                                                    : m.self
+                                                        ? "bg-primary text-white"
+                                                        : "bg-white border")
                                         }
                                     >
                                         <div className="small fw-semibold mb-1">
                                             {m.type === "system"
                                                 ? "Sistema"
-                                                : m.self
-                                                    ? "Você"
-                                                    : m.from ?? "Usuário"}
+                                                : m.type === "reaction"
+                                                    ? m.from
+                                                    : m.self
+                                                        ? "Você"
+                                                        : m.from ?? "Usuário"}
                                         </div>
                                         <div className="small">{m.text}</div>
                                     </div>

@@ -8,7 +8,7 @@ app.use(express.json());
 const SOCKET_PORT = Number(process.env.SOCKET_PORT ?? 8081);
 const SOCKET_NOTIFY_PORT = Number(process.env.SOCKET_NOTIFY_PORT ?? 3001);
 
-const wss = new WebSocketServer({ port: SOCKET_PORT });
+const wss = new WebSocketServer({ port: SOCKET_PORT, host: '0.0.0.0' });
 
 // --- helpers de broadcast ---
 
@@ -82,6 +82,16 @@ wss.on("connection", (ws) => {
                 text: data.text,
             });
 
+            return;
+        }
+
+        // reação rápida
+        if (data.type === "reaction" && data.name && data.reaction) {
+            broadcastJson({
+                type: "reaction",
+                name: data.name,
+                reaction: data.reaction, // "approved" | "rejected"
+            });
             return;
         }
 

@@ -6,7 +6,7 @@ import {
 } from "./websocket.types";
 
 
-const DEFAULT_WS_URL = import.meta.env.VITE_SOCKET_HOST ?? "ws://localhost:8081";
+const DEFAULT_WS_URL = import.meta.env.VITE_SOCKET_LOCALHOST ?? "ws://localhost:8081";
 
 export function useWebSocket(
     { onOpen, onClose, onError, onMessage }: UseWebSocketOptions = {},
